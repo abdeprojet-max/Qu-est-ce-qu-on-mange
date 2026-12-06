@@ -1,10 +1,11 @@
 import type { Session } from '@supabase/supabase-js';
 import type { SyncStatus } from '../lib/useCloudSync';
 
-export type Tab = 'menu' | 'courses' | 'nutrition' | 'profil';
+export type Tab = 'menu' | 'recettes' | 'courses' | 'nutrition' | 'profil';
 
 const TABS: [Tab, string][] = [
   ['menu', 'Menus'],
+  ['recettes', 'Recettes'],
   ['courses', 'Courses'],
   ['nutrition', 'Nutrition'],
   ['profil', 'Mon profil'],

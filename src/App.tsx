@@ -1,19 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AccountModal } from './components/AccountModal';
 import { Header, type Tab } from './components/Header';
+import { CuisineStrip, ExploreBand } from './components/HomeSections';
 import { Hero } from './components/Hero';
 import { MenuView } from './components/MenuView';
 import { Modal } from './components/Modal';
 import { NutritionView } from './components/NutritionView';
 import { ProfileView } from './components/ProfileView';
 import { RecipeModal } from './components/RecipeModal';
+import { RecipesView } from './components/RecipesView';
 import { SettingsPanel } from './components/SettingsPanel';
 import { ShoppingView } from './components/ShoppingView';
 import { MEAL_ORDER } from './data/labels';
 import { RECIPES_BY_ID } from './data/recipes';
-import type { MealType } from './data/types';
+import type { Cuisine, MealType, Recipe } from './data/types';
 import { loadLocal, newSeed, saveLocal, selectionKey, today, type AppData } from './lib/appData';
-import { buildShoppingList, generatePlan, recomputePortions, swapMeal, type Settings } from './lib/planner';
+import { buildShoppingList, generatePlan, recomputePortions, swapMeal, weekRanges, type Settings } from './lib/planner';
 import { isProfileValid, targetCalories, targetProteins, upsertWeight } from './lib/profile';
 import { supabase } from './lib/supabase';
 import { useCloudSync } from './lib/useCloudSync';
@@ -24,6 +26,10 @@ export default function App() {
   const [open, setOpen] = useState<{ day: number; meal: MealType } | null>(null);
   const [showPrefs, setShowPrefs] = useState(false);
   const [showAccount, setShowAccount] = useState(false);
+  const [recipeCuisine, setRecipeCuisine] = useState<Cuisine | null>(null);
+  const [openRecipe, setOpenRecipe] = useState<Recipe | null>(null);
+  /** Période de la liste de courses : tout le menu (null) ou une semaine. */
+  const [shopWeek, setShopWeek] = useState<number | null>(null);
 
   const { session, status, enabled } = useCloudSync(data, setData);
 
@@ -48,7 +54,14 @@ export default function App() {
   );
 
   const plan = useMemo(() => recomputePortions(saved.plan, settings), [saved.plan, settings]);
-  const list = useMemo(() => buildShoppingList(plan, settings.people), [plan, settings.people]);
+  const weeks = weekRanges(plan.days.length);
+  const validShopWeek = shopWeek != null && shopWeek < weeks.length ? shopWeek : null;
+  const shopPlan = useMemo(() => {
+    if (validShopWeek == null) return plan;
+    const [a, b] = weekRanges(plan.days.length)[validShopWeek];
+    return { days: plan.days.slice(a, b) };
+  }, [plan, validShopWeek]);
+  const list = useMemo(() => buildShoppingList(shopPlan, settings.people), [shopPlan, settings.people]);
   const shoppingCount = list.reduce((s, c) => s + c.items.filter((i) => !checked[i.name]).length, 0);
   const dirty = selectionKey(settings) !== saved.key;
 
@@ -57,6 +70,7 @@ export default function App() {
 
   const generate = () => {
     update({ saved: { plan: generatePlan(settings, newSeed()), key: selectionKey(settings) }, checked: {} });
+    setShopWeek(null);
     setShowPrefs(false);
     setTab('menu');
   };
@@ -113,7 +127,23 @@ export default function App() {
               onOpen={(day, meal) => setOpen({ day, meal })}
               onSwap={(day, meal) => update({ saved: { ...saved, plan: swapMeal(saved.plan, settings, day, meal) } })}
             />
+            <CuisineStrip
+              onPick={(c) => {
+                setRecipeCuisine(c);
+                goTo('recettes');
+              }}
+            />
+            <ExploreBand
+              onExplore={() => {
+                setRecipeCuisine(null);
+                goTo('recettes');
+              }}
+              onOpen={setOpenRecipe}
+            />
           </>
+        )}
+        {tab === 'recettes' && (
+          <RecipesView settings={settings} cuisine={recipeCuisine} onCuisine={setRecipeCuisine} onOpen={setOpenRecipe} />
         )}
         {tab === 'courses' && (
           <ShoppingView
@@ -122,7 +152,10 @@ export default function App() {
             onToggle={(n) => update({ checked: { ...checked, [n]: !checked[n] } })}
             onReset={() => update({ checked: {} })}
             people={settings.people}
-            days={plan.days.length}
+            days={shopPlan.days.length}
+            weeks={weeks.map(([a, b]) => [plan.days[a].date, plan.days[b - 1].date])}
+            week={validShopWeek}
+            onWeek={setShopWeek}
           />
         )}
         {tab === 'nutrition' && (
@@ -201,6 +234,10 @@ export default function App() {
           people={settings.people}
           onClose={() => setOpen(null)}
         />
+      )}
+
+      {openRecipe && (
+        <RecipeModal recipe={openRecipe} portion={1} people={settings.people} onClose={() => setOpenRecipe(null)} />
       )}
 
       {showAccount && <AccountModal session={session} status={status} onClose={() => setShowAccount(false)} />}

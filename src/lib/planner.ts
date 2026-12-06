@@ -131,9 +131,12 @@ function pickRecipe(
   usage: Map<string, number>,
   avoid: Set<string>,
   rng: () => number,
+  /** Recettes à éviter si possible (ex. celles de la veille). */
+  avoidSoft: Set<string> = new Set(),
 ): Recipe | null {
-  const pool = candidates.filter((r) => !avoid.has(r.id));
-  const list = pool.length ? pool : candidates;
+  const strict = candidates.filter((r) => !avoid.has(r.id));
+  const pool = strict.filter((r) => !avoidSoft.has(r.id));
+  const list = pool.length ? pool : strict.length ? strict : candidates;
   if (!list.length) return null;
   const weights = list.map((r) => goalWeight(r, goal) / (1 + 4 * (usage.get(r.id) ?? 0)));
   const total = weights.reduce((a, b) => a + b, 0);
@@ -161,11 +164,12 @@ export function generatePlan(settings: Settings, seed: number, recipes: Recipe[]
   >;
 
   const days: DayPlan[] = [];
+  let usedYesterday = new Set<string>();
   for (let d = 0; d < settings.days; d++) {
     const dayMeals: DayPlan['meals'] = {};
     const usedToday = new Set<string>();
     for (const m of meals) {
-      const r = pickRecipe(candidates[m], settings.goal, usage, usedToday, rng);
+      const r = pickRecipe(candidates[m], settings.goal, usage, usedToday, rng, usedYesterday);
       if (r) {
         usage.set(r.id, (usage.get(r.id) ?? 0) + 1);
         usedToday.add(r.id);
@@ -175,6 +179,7 @@ export function generatePlan(settings: Settings, seed: number, recipes: Recipe[]
       }
     }
     days.push({ date: addDays(settings.startDate, d), meals: dayMeals });
+    usedYesterday = usedToday;
   }
   return { days };
 }
@@ -222,6 +227,13 @@ export function recomputePortions(plan: Plan, settings: Settings): Plan {
       ),
     })),
   };
+}
+
+/** Découpe le menu en semaines de 7 jours (indices des jours). */
+export function weekRanges(dayCount: number): [start: number, end: number][] {
+  const weeks: [number, number][] = [];
+  for (let i = 0; i < dayCount; i += 7) weeks.push([i, Math.min(dayCount, i + 7)]);
+  return weeks;
 }
 
 // ─────────────── Nutrition ───────────────

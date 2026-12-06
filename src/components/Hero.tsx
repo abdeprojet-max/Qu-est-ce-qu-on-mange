@@ -1,4 +1,4 @@
-import { GOALS } from '../data/labels';
+import { DURATIONS, durationLabel, GOALS } from '../data/labels';
 import type { Recipe } from '../data/types';
 import type { Settings } from '../lib/planner';
 import { RecipeVisual } from './RecipeVisual';
@@ -24,7 +24,7 @@ export function Hero({ settings: s, onChange, onGenerate, onPreferences, dirty, 
           SANS <span className="emoji" aria-hidden>🤔</span> Y PENSER.
         </h1>
         <p className="lead">
-          Des repas africains, asiatiques, orientaux et d’ailleurs, adaptés à votre objectif ({GOALS[s.goal].label.toLowerCase()},{' '}
+          Des repas africains, antillais, orientaux, asiatiques, italiens et d’ailleurs, de 1 jour à 1 mois, adaptés à votre objectif ({GOALS[s.goal].label.toLowerCase()},{' '}
           {s.dailyKcal} kcal/jour), avec la liste de courses prête.
         </p>
 
@@ -38,9 +38,9 @@ export function Hero({ settings: s, onChange, onGenerate, onPreferences, dirty, 
           <label>
             <span>Durée</span>
             <select value={s.days} onChange={(e) => onChange({ ...s, days: Number(e.target.value) })}>
-              {[1, 2, 3, 4, 5, 6, 7, 10, 14].map((n) => (
+              {DURATIONS.map((n) => (
                 <option key={n} value={n}>
-                  {n === 7 ? '1 semaine' : n === 14 ? '2 semaines' : `${n} jour${n > 1 ? 's' : ''}`}
+                  {durationLabel(n)}
                 </option>
               ))}
             </select>
@@ -66,6 +66,12 @@ export function Hero({ settings: s, onChange, onGenerate, onPreferences, dirty, 
 
       <div className="hero-art">
         <div className="blob" aria-hidden />
+        <span className="decor d1" aria-hidden>🌿</span>
+        <span className="decor d2" aria-hidden>🌶️</span>
+        <span className="decor d3" aria-hidden>🧄</span>
+        <span className="decor d4" aria-hidden>🫒</span>
+        <span className="decor d5" aria-hidden>🍋</span>
+        <span className="decor d6" aria-hidden>🌿</span>
         {featured && (
           <button className="hero-plate" onClick={onOpenFeatured} aria-label={`Voir la recette : ${featured.name}`}>
             <RecipeVisual recipe={featured} size="banner" />

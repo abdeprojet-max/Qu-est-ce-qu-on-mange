@@ -4,15 +4,16 @@ Application web qui propose des **menus sur plusieurs jours** et génère automa
 
 ## Fonctionnalités
 
-- **Menus sur 1 à 14 jours** : petit-déjeuner, déjeuner et/ou dîner, sans répéter un plat dans la même journée.
+- **Menus de 1 jour à 1 mois** : petit-déjeuner, déjeuner et/ou dîner, sans répéter un plat dans la même journée ni deux jours de suite. Au-delà d'une semaine, le menu s'affiche semaine par semaine.
 - **Nombre de personnes** : toutes les quantités (recettes et courses) s'ajustent.
 - **Objectif** : perte de poids, équilibre ou prise de masse. Les portions sont calculées pour atteindre l'objectif calorique journalier, et les plats riches en protéines sont privilégiés quand c'est pertinent.
-- **Cuisines** : africaine, asiatique, arabe/orientale, européenne, indienne, latino.
+- **Plus de 100 recettes** dans 7 cuisines : africaine, antillaise, asiatique, arabe/orientale, européenne (dont italienne), indienne, latino.
+- **Catalogue de recettes** avec recherche par nom ou ingrédient, filtres par cuisine et par repas.
 - **Régimes et allergies** : végétarien, végan, sans porc, sans poisson, sans gluten, sans lactose, sans arachide, et une liste libre d'ingrédients à éviter.
 - **Temps de préparation maximum.**
 - **Changer un repas** d'un clic (↻) sans regénérer toute la semaine.
 - **Fiche recette** avec les quantités ajustées et les étapes.
-- **Liste de courses** regroupée par rayon, à cocher, à copier ou imprimer.
+- **Liste de courses** regroupée par rayon, à cocher, à copier ou imprimer, pour tout le menu ou semaine par semaine.
 - **Suivi nutritionnel** : calories, protéines, glucides et lipides par jour et en moyenne.
 - **Profil personnel** : sexe, âge, taille, poids, activité et poids visé. Les calories des menus sont calculées automatiquement (formule de Mifflin-St Jeor) et l'IMC et les protéines conseillées sont affichés.
 - **Suivi du poids** : pesées datées et courbe d'évolution avec l'objectif.
@@ -55,7 +56,8 @@ La Publishable key peut être publique : chaque utilisateur n'a accès qu'à ses
 
 | Fichier | Rôle |
 | --- | --- |
-| `src/data/recipes.ts` | Les recettes (ingrédients pour 1 portion, nutrition, étapes) |
+| `src/data/recipes.ts` | Les recettes de base (ingrédients pour 1 portion, nutrition, étapes) |
+| `src/data/recipes-monde.ts` | Les recettes supplémentaires (dont la cuisine antillaise) |
 | `src/data/ingredients.ts` | Catalogue des ingrédients : unité et rayon du magasin |
 | `src/data/labels.ts` | Libellés affichés (cuisines, régimes, objectifs) |
 | `src/lib/planner.ts` | Génération des menus, portions, liste de courses, nutrition |
@@ -71,6 +73,6 @@ Déposez une image dans `public/photos/` (ex. `public/photos/yassa-poulet.jpg`),
 
 ### Ajouter une recette
 
-1. Ajoutez un objet dans `src/data/recipes.ts` (quantités pour **1 portion**).
+1. Ajoutez une recette dans `src/data/recipes-monde.ts` avec la fonction `r(...)` (quantités pour **1 portion**).
 2. Si un ingrédient est nouveau, déclarez-le dans `src/data/ingredients.ts` avec son unité et son rayon.
-3. Lancez `npm test` : un test vérifie que tous les ingrédients sont bien déclarés.
+3. Lancez `npm test` : les tests vérifient que tous les ingrédients sont déclarés et que les régimes (`contains`) correspondent aux ingrédients.

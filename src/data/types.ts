@@ -1,6 +1,6 @@
 export type MealType = 'petit-dejeuner' | 'dejeuner' | 'diner';
 
-export type Cuisine = 'africaine' | 'asiatique' | 'arabe' | 'europeenne' | 'indienne' | 'latino';
+export type Cuisine = 'africaine' | 'asiatique' | 'arabe' | 'europeenne' | 'indienne' | 'latino' | 'antillaise';
 
 /** Ce qu'une recette contient : sert à appliquer les régimes et allergies. */
 export type Contains =
@@ -57,4 +57,6 @@ export interface Recipe {
   nutrition: Nutrition;
   ingredients: RecipeIngredient[];
   steps: string[];
+  /** Illustration du plat (emoji) en attendant une photo. */
+  emoji?: string;
 }

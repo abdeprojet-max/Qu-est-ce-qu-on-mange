@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CUISINE_LABELS, GOALS, MEAL_LABELS, MEAL_ORDER, RESTRICTION_LABELS } from '../data/labels';
+import { CUISINE_EMOJI, CUISINE_LABELS, DURATIONS, durationLabel, GOALS, MEAL_LABELS, MEAL_ORDER, RESTRICTION_LABELS } from '../data/labels';
 import type { Cuisine, Goal, MealType, Restriction } from '../data/types';
 import type { Settings } from '../lib/planner';
 
@@ -33,9 +33,9 @@ export function SettingsPanel({ settings: s, onChange, onGenerate, dirty, kcalFr
         <label className="field">
           <span>Durée</span>
           <select value={s.days} onChange={(e) => set('days', Number(e.target.value))}>
-            {[1, 2, 3, 4, 5, 6, 7, 10, 14].map((n) => (
+            {DURATIONS.map((n) => (
               <option key={n} value={n}>
-                {n === 7 ? '1 semaine' : n === 14 ? '2 semaines' : `${n} jour${n > 1 ? 's' : ''}`}
+                {durationLabel(n)}
               </option>
             ))}
           </select>
@@ -126,7 +126,9 @@ export function SettingsPanel({ settings: s, onChange, onGenerate, dirty, kcalFr
           {(Object.keys(CUISINE_LABELS) as Cuisine[]).map((c) => (
             <label key={c} className="chip">
               <input type="checkbox" checked={s.cuisines.includes(c)} onChange={() => set('cuisines', toggle(s.cuisines, c))} />
-              <span>{CUISINE_LABELS[c]}</span>
+              <span>
+                {CUISINE_EMOJI[c]} {CUISINE_LABELS[c]}
+              </span>
             </label>
           ))}
         </div>
