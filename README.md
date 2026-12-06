@@ -4,7 +4,7 @@ Application web qui propose des **menus sur plusieurs jours** et génère automa
 
 ## Fonctionnalités
 
-- **Menus de 1 jour à 1 mois** : petit-déjeuner, déjeuner et/ou dîner, sans répéter un plat dans la même journée ni deux jours de suite. Au-delà d'une semaine, le menu s'affiche semaine par semaine.
+- **Menus de 1 jour à 1 mois** : petit-déjeuner, déjeuner et/ou dîner (à cocher directement sur la page d'accueil de l'app), sans répéter un plat dans la même journée ni deux jours de suite. Au-delà d'une semaine, le menu s'affiche semaine par semaine.
 - **Nombre de personnes** : toutes les quantités (recettes et courses) s'ajustent.
 - **Objectif** : perte de poids, équilibre ou prise de masse. Les portions sont calculées pour atteindre l'objectif calorique journalier, et les plats riches en protéines sont privilégiés quand c'est pertinent.
 - **Plus de 100 recettes** dans 7 cuisines : africaine, antillaise, asiatique, arabe/orientale, européenne (dont italienne), indienne, latino.
@@ -19,7 +19,7 @@ Application web qui propose des **menus sur plusieurs jours** et génère automa
 - **Suivi du poids** : pesées datées et courbe d'évolution avec l'objectif.
 - **Comptes utilisateurs** (optionnel, via Supabase) : menus, liste de courses, profil et pesées synchronisés sur tous les appareils.
 
-Sans compte, tout est enregistré dans le navigateur.
+Quand les comptes sont activés (Supabase configuré), les visiteurs non connectés voient une page d'accueil qui présente l'app ; il faut un compte pour l'utiliser. Sans Supabase (en développement), l'app reste accessible sans compte et tout est enregistré dans le navigateur.
 
 > Les valeurs nutritionnelles sont des estimations indicatives et ne remplacent pas l'avis d'un professionnel de santé.
 

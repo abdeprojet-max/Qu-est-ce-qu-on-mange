@@ -1,5 +1,5 @@
-import { DURATIONS, durationLabel, GOALS } from '../data/labels';
-import type { Recipe } from '../data/types';
+import { DURATIONS, durationLabel, GOALS, MEAL_LABELS, MEAL_ORDER } from '../data/labels';
+import type { MealType, Recipe } from '../data/types';
 import type { Settings } from '../lib/planner';
 import { RecipeVisual } from './RecipeVisual';
 
@@ -12,6 +12,8 @@ interface Props {
   featured: Recipe | null;
   onOpenFeatured: () => void;
 }
+
+const MEAL_ICON: Record<MealType, string> = { 'petit-dejeuner': '☕', dejeuner: '🍽️', diner: '🌙' };
 
 export function Hero({ settings: s, onChange, onGenerate, onPreferences, dirty, featured, onOpenFeatured }: Props) {
   return (
@@ -59,6 +61,26 @@ export function Hero({ settings: s, onChange, onGenerate, onPreferences, dirty, 
             {dirty ? 'Générer' : 'Nouveaux menus'}
           </button>
         </form>
+        <div className="meal-toggles" role="group" aria-label="Repas à prévoir">
+          <span>Repas :</span>
+          {MEAL_ORDER.map((m) => {
+            const on = s.meals.includes(m);
+            return (
+              <button
+                key={m}
+                type="button"
+                className={on ? 'on' : ''}
+                aria-pressed={on}
+                onClick={() => {
+                  const next = on ? s.meals.filter((x) => x !== m) : MEAL_ORDER.filter((x) => x === m || s.meals.includes(x));
+                  if (next.length) onChange({ ...s, meals: next });
+                }}
+              >
+                <span aria-hidden>{on ? '✓' : MEAL_ICON[m]}</span> {MEAL_LABELS[m]}
+              </button>
+            );
+          })}
+        </div>
         <button className="link-button" onClick={onPreferences}>
           Cuisines, régime, allergies, repas… <strong>Toutes les préférences →</strong>
         </button>

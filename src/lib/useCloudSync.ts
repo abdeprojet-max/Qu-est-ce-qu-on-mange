@@ -14,6 +14,8 @@ export type SyncStatus = 'disabled' | 'signed-out' | 'loading' | 'syncing' | 'sy
 export function useCloudSync(data: AppData, setData: (d: AppData) => void) {
   const [session, setSession] = useState<Session | null>(null);
   const [status, setStatus] = useState<SyncStatus>(supabase ? 'signed-out' : 'disabled');
+  /** Vrai une fois qu'on sait si l'utilisateur est connecté (évite d'afficher l'accueil une fraction de seconde). */
+  const [ready, setReady] = useState(!supabase);
   const readyFor = useRef<string | null>(null); // id de l'utilisateur dont les données sont chargées
   const skipNextSave = useRef(false);
   const dataRef = useRef(data);
@@ -21,7 +23,10 @@ export function useCloudSync(data: AppData, setData: (d: AppData) => void) {
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setSession(data.session))
+      .finally(() => setReady(true));
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
     return () => sub.subscription.unsubscribe();
   }, []);
@@ -81,5 +86,5 @@ export function useCloudSync(data: AppData, setData: (d: AppData) => void) {
     return () => clearTimeout(t);
   }, [data, userId]);
 
-  return { session, status, enabled: !!supabase };
+  return { session, status, ready, enabled: !!supabase };
 }

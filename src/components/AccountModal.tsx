@@ -8,9 +8,10 @@ interface Props {
   session: Session | null;
   status: SyncStatus;
   onClose: () => void;
+  initialMode?: Mode;
 }
 
-type Mode = 'login' | 'signup' | 'reset';
+export type Mode = 'login' | 'signup' | 'reset';
 
 const ERRORS: Record<string, string> = {
   'Invalid login credentials': 'E-mail ou mot de passe incorrect.',
@@ -18,8 +19,8 @@ const ERRORS: Record<string, string> = {
   'Email not confirmed': 'Confirmez d’abord votre adresse e-mail (lien reçu par e-mail).',
 };
 
-export function AccountModal({ session, status, onClose }: Props) {
-  const [mode, setMode] = useState<Mode>('login');
+export function AccountModal({ session, status, onClose, initialMode = 'login' }: Props) {
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -117,7 +118,11 @@ export function AccountModal({ session, status, onClose }: Props) {
             <>
               <p className="eyebrow">{mode === 'signup' ? 'Créer un compte' : mode === 'reset' ? 'Mot de passe oublié' : 'Connexion'}</p>
               <h2>{mode === 'signup' ? 'Rejoignez-nous 🍲' : mode === 'reset' ? 'Réinitialiser' : 'Bon retour 👋'}</h2>
-              <p className="muted">Retrouvez vos menus, votre profil et votre suivi de poids sur tous vos appareils.</p>
+              <p className="muted">
+                {mode === 'signup'
+                  ? 'Gratuit. Créez vos menus, votre liste de courses et suivez votre objectif sur tous vos appareils.'
+                  : 'Retrouvez vos menus, votre profil et votre suivi de poids sur tous vos appareils.'}
+              </p>
               <form className="auth-form" onSubmit={(e) => submit(e, close)}>
                 <label className="field">
                   <span>E-mail</span>
