@@ -1,10 +1,11 @@
+import { RECIPES_MONDE } from './recipes-monde';
 import type { Recipe } from './types';
 
 /**
  * Recettes de base. Quantités pour 1 portion standard.
  * Les valeurs nutritionnelles sont des estimations indicatives.
  */
-export const RECIPES: Recipe[] = [
+const RECIPES_BASE: Recipe[] = [
   // ───────────── Petits-déjeuners ─────────────
   {
     id: 'porridge-banane',
@@ -675,5 +676,7 @@ export const RECIPES: Recipe[] = [
     ],
   },
 ];
+
+export const RECIPES: Recipe[] = [...RECIPES_BASE, ...RECIPES_MONDE];
 
 export const RECIPES_BY_ID: Record<string, Recipe> = Object.fromEntries(RECIPES.map((r) => [r.id, r]));

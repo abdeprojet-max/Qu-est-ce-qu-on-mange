@@ -17,7 +17,7 @@ export function RecipeVisual({ recipe, size = 'card', children }: Props) {
         <img src={photo} alt={recipe.name} loading="lazy" />
       ) : (
         <span className="plate" aria-hidden>
-          <span className="plate-inner">{RECIPE_EMOJI[recipe.id] ?? '🍽️'}</span>
+          <span className="plate-inner">{RECIPE_EMOJI[recipe.id] ?? recipe.emoji ?? '🍽️'}</span>
         </span>
       )}
       {children}

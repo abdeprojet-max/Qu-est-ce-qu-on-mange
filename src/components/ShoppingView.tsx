@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Category } from '../data/types';
 import { formatQuantity, shoppingListAsText, type ShoppingCategory } from '../lib/planner';
+import { formatRange } from './MenuView';
 
 interface Props {
   list: ShoppingCategory[];
@@ -9,6 +10,11 @@ interface Props {
   onReset: () => void;
   people: number;
   days: number;
+  /** Dates de début et de fin de chaque semaine du menu. */
+  weeks: [string, string][];
+  /** Semaine affichée (null = tout le menu). */
+  week: number | null;
+  onWeek: (w: number | null) => void;
 }
 
 const CATEGORY_ICON: Record<Category, string> = {
@@ -20,7 +26,7 @@ const CATEGORY_ICON: Record<Category, string> = {
   'Placard (épices, huiles, sauces)': '🧂',
 };
 
-export function ShoppingView({ list, checked, onToggle, onReset, people, days }: Props) {
+export function ShoppingView({ list, checked, onToggle, onReset, people, days, weeks, week, onWeek }: Props) {
   const [copied, setCopied] = useState(false);
   const total = list.reduce((s, c) => s + c.items.length, 0);
   const done = list.reduce((s, c) => s + c.items.filter((i) => checked[i.name]).length, 0);
@@ -43,8 +49,12 @@ export function ShoppingView({ list, checked, onToggle, onReset, people, days }:
         <div>
           <p className="eyebrow">Liste de courses</p>
           <h1>
+            {week != null ? `Semaine ${week + 1} · ` : ''}
             {days} jour{days > 1 ? 's' : ''} pour {people} personne{people > 1 ? 's' : ''}
           </h1>
+          {weeks.length > 1 && (
+            <p className="muted">Sur un menu long, faites vos courses semaine par semaine pour garder des produits frais.</p>
+          )}
         </div>
         <div className="actions">
           <button className="pill" onClick={copy}>
@@ -60,6 +70,21 @@ export function ShoppingView({ list, checked, onToggle, onReset, people, days }:
           )}
         </div>
       </div>
+
+      {weeks.length > 1 && (
+        <div className="week-tabs" role="tablist" aria-label="Période des courses">
+          <button role="tab" aria-selected={week == null} className={week == null ? 'active' : ''} onClick={() => onWeek(null)}>
+            <strong>Tout le menu</strong>
+            <small>{formatRange(weeks[0][0], weeks[weeks.length - 1][1])}</small>
+          </button>
+          {weeks.map(([a, b], i) => (
+            <button key={a} role="tab" aria-selected={week === i} className={week === i ? 'active' : ''} onClick={() => onWeek(i)}>
+              <strong>Semaine {i + 1}</strong>
+              <small>{formatRange(a, b)}</small>
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="progress-card">
         <div>

@@ -48,6 +48,14 @@ export const INGREDIENTS: Record<string, IngredientInfo> = {
   'Pousses de soja': { unit: 'g', category: FL },
   'Salade verte': { unit: 'g', category: FL },
   Tomate: { unit: 'pièce', category: FL },
+  'Banane verte': { unit: 'pièce', category: FL },
+  'Basilic': { unit: 'g', category: FL },
+  'Céleri': { unit: 'g', category: FL },
+  'Chou-fleur': { unit: 'g', category: FL },
+  'Christophine': { unit: 'pièce', category: FL },
+  'Gombo': { unit: 'g', category: FL },
+  'Mangue': { unit: 'pièce', category: FL },
+  'Petits pois': { unit: 'g', category: FL },
 
   // Viandes & poissons
   'Blanc de poulet': { unit: 'g', category: VP },
@@ -57,6 +65,10 @@ export const INGREDIENTS: Record<string, IngredientInfo> = {
   'Cuisse de poulet': { unit: 'pièce', category: VP },
   'Poisson blanc': { unit: 'g', category: VP },
   Saumon: { unit: 'g', category: VP },
+  'Agneau (morceaux)': { unit: 'g', category: VP },
+  'Lardons': { unit: 'g', category: VP },
+  'Morue': { unit: 'g', category: VP },
+  'Saucisse fumée': { unit: 'g', category: VP },
 
   // Crèmerie & œufs
   Beurre: { unit: 'g', category: CO },
@@ -67,6 +79,11 @@ export const INGREDIENTS: Record<string, IngredientInfo> = {
   Parmesan: { unit: 'g', category: CO },
   'Yaourt nature': { unit: 'g', category: CO },
   Œuf: { unit: 'pièce', category: CO },
+  'Boisson végétale': { unit: 'ml', category: CO },
+  'Fromage râpé': { unit: 'g', category: CO },
+  'Mozzarella': { unit: 'g', category: CO },
+  'Paneer': { unit: 'g', category: CO },
+  'Ricotta': { unit: 'g', category: CO },
 
   // Féculents & céréales
   Attiéké: { unit: 'g', category: FC },
@@ -84,6 +101,17 @@ export const INGREDIENTS: Record<string, IngredientInfo> = {
   'Riz brisé': { unit: 'g', category: FC },
   'Semoule de couscous': { unit: 'g', category: FC },
   Spaghetti: { unit: 'g', category: FC },
+  'Farine': { unit: 'g', category: FC },
+  'Farine de maïs': { unit: 'g', category: FC },
+  'Farine de manioc': { unit: 'g', category: FC },
+  'Farine de pois chiche': { unit: 'g', category: FC },
+  'Gnocchis': { unit: 'g', category: FC },
+  'Lasagnes (feuilles)': { unit: 'g', category: FC },
+  'Nouilles ramen': { unit: 'g', category: FC },
+  'Pâte à pizza': { unit: 'pièce', category: FC },
+  'Poha (riz aplati)': { unit: 'g', category: FC },
+  'Tortillas de blé': { unit: 'pièce', category: FC },
+  'Tortillas de maïs': { unit: 'pièce', category: FC },
 
   // Légumineuses & conserves
   'Citron confit': { unit: 'pièce', category: LC },
@@ -100,6 +128,10 @@ export const INGREDIENTS: Record<string, IngredientInfo> = {
   Tofu: { unit: 'g', category: LC },
   'Tomates concassées': { unit: 'g', category: LC },
   Cacahuètes: { unit: 'g', category: LC },
+  'Fèves (cuites)': { unit: 'g', category: LC },
+  'Haricots blancs (cuits)': { unit: 'g', category: LC },
+  'Niébé (cuit)': { unit: 'g', category: LC },
+  'Pruneaux': { unit: 'g', category: LC },
 
   // Placard
   'Bouillon cube': { unit: 'pièce', category: PL },
@@ -123,6 +155,12 @@ export const INGREDIENTS: Record<string, IngredientInfo> = {
   Sucre: { unit: 'g', category: PL },
   Tahini: { unit: 'c. à s.', category: PL },
   Vinaigre: { unit: 'c. à s.', category: PL },
+  'Origan': { unit: 'c. à c.', category: PL },
+  'Pâte de curry vert': { unit: 'c. à s.', category: PL },
+  'Pesto': { unit: 'c. à s.', category: PL },
+  'Poudre de colombo': { unit: 'c. à c.', category: PL },
+  'Thym': { unit: 'c. à c.', category: PL },
+  'Zaatar': { unit: 'c. à c.', category: PL },
 };
 
 export const CATEGORY_ORDER: Category[] = [FL, VP, CO, FC, LC, PL];

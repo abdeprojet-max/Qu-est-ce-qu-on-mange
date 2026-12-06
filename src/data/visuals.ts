@@ -53,4 +53,5 @@ export const CUISINE_GRADIENT: Record<Cuisine, [string, string]> = {
   europeenne: ['#d9f27a', '#7cc35a'],
   indienne: ['#ffd36b', '#f28c28'],
   latino: ['#ff9f68', '#d94a3d'],
+  antillaise: ['#7ee0c3', '#1f9e74'],
 };
