@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AccountModal } from './components/AccountModal';
+import { AccountModal, type Mode as AccountMode } from './components/AccountModal';
 import { Header, type Tab } from './components/Header';
 import { CuisineStrip, ExploreBand } from './components/HomeSections';
 import { Hero } from './components/Hero';
+import { Landing } from './components/Landing';
 import { MenuView } from './components/MenuView';
 import { Modal } from './components/Modal';
 import { NutritionView } from './components/NutritionView';
@@ -14,7 +15,7 @@ import { ShoppingView } from './components/ShoppingView';
 import { MEAL_ORDER } from './data/labels';
 import { RECIPES_BY_ID } from './data/recipes';
 import type { Cuisine, MealType, Recipe } from './data/types';
-import { loadLocal, newSeed, saveLocal, selectionKey, today, type AppData } from './lib/appData';
+import { loadLocal, newSeed, sanitize, saveLocal, selectionKey, today, type AppData } from './lib/appData';
 import { buildShoppingList, generatePlan, recomputePortions, swapMeal, weekRanges, type Settings } from './lib/planner';
 import { isProfileValid, targetCalories, targetProteins, upsertWeight } from './lib/profile';
 import { supabase } from './lib/supabase';
@@ -26,12 +27,13 @@ export default function App() {
   const [open, setOpen] = useState<{ day: number; meal: MealType } | null>(null);
   const [showPrefs, setShowPrefs] = useState(false);
   const [showAccount, setShowAccount] = useState(false);
+  const [accountMode, setAccountMode] = useState<AccountMode>('login');
   const [recipeCuisine, setRecipeCuisine] = useState<Cuisine | null>(null);
   const [openRecipe, setOpenRecipe] = useState<Recipe | null>(null);
   /** Période de la liste de courses : tout le menu (null) ou une semaine. */
   const [shopWeek, setShopWeek] = useState<number | null>(null);
 
-  const { session, status, enabled } = useCloudSync(data, setData);
+  const { session, status, ready, enabled } = useCloudSync(data, setData);
 
   useEffect(() => saveLocal(data), [data]);
 
@@ -40,6 +42,11 @@ export default function App() {
     if (!supabase) return;
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY') setShowAccount(true);
+      // À la déconnexion, on efface les données de cet appareil (elles restent dans le compte).
+      if (event === 'SIGNED_OUT') {
+        setData(sanitize({}));
+        setTab('menu');
+      }
     });
     return () => sub.subscription.unsubscribe();
   }, []);
@@ -90,6 +97,26 @@ export default function App() {
 
   const opened = open && plan.days[open.day]?.meals[open.meal];
 
+  const openAccount = (mode: AccountMode) => {
+    setAccountMode(mode);
+    setShowAccount(true);
+  };
+  const accountModal = showAccount && (
+    <AccountModal session={session} status={status} initialMode={accountMode} onClose={() => setShowAccount(false)} />
+  );
+
+  // Comptes activés : l'app est réservée aux utilisateurs connectés.
+  // Sans Supabase configuré (développement), l'app reste accessible.
+  if (enabled && !ready) return <div className="splash" aria-busy="true" />;
+  if (enabled && !session) {
+    return (
+      <>
+        <Landing onSignup={() => openAccount('signup')} onLogin={() => openAccount('login')} />
+        {accountModal}
+      </>
+    );
+  }
+
   return (
     <div className="app">
       <Header
@@ -98,7 +125,7 @@ export default function App() {
         shoppingCount={shoppingCount}
         session={session}
         status={status}
-        onAccount={() => setShowAccount(true)}
+        onAccount={() => openAccount('login')}
       />
 
       <main>
@@ -189,7 +216,7 @@ export default function App() {
             onDeleteWeight={(date) => update({ weights: weights.filter((w) => w.date !== date) })}
             signedIn={!!session}
             cloudEnabled={enabled}
-            onAccount={() => setShowAccount(true)}
+            onAccount={() => openAccount('login')}
           />
         )}
       </main>
@@ -240,7 +267,7 @@ export default function App() {
         <RecipeModal recipe={openRecipe} portion={1} people={settings.people} onClose={() => setOpenRecipe(null)} />
       )}
 
-      {showAccount && <AccountModal session={session} status={status} onClose={() => setShowAccount(false)} />}
+      {accountModal}
     </div>
   );
 }
